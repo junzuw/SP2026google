@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Progres Program Prioritas Triwulan II 2026</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: #1e293b;
+            line-height: 1.5;
+            padding-bottom: 0;
+            font-size: 17.5px;
+        }
+
+        /* ======================================================= */
+        /* TAMBAHAN: Style untuk Splash Screen Pembuka             */
+        /* ======================================================= */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0740aa 0%, #1d4ed8 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .splash-screen h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .splash-screen p {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .btn-masuk {
+            background-color: #ffffff;
+            color: #0740aa;
+            font-weight: 700;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s;
+        }
+
+        .btn-masuk:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Sembunyikan container utama sebelum tombol diklik */
+        .container {
+            display: none;
+            /* Diubah nanti lewat JS menjadi flex */
+            width: 100%;
+            max-width: 650px;
+            margin: 0 auto;
+            background-color: #f8fafc;
+            min-height: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            flex-direction: column;
+        }
+
+        header {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, #0740aa 0%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 10px 20px rgba(7, 64, 170, 0.2);
+        }
+
+        .header-wrap {
+            display: table;
+            width: 100%;
+        }
+
+        .header-logo-cell {
+            display: table-cell;
+            vertical-align: middle;
+            width: 55px;
+        }
+
+        .header-logo {
+            width: 95px;
+            height: 95px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            display: block;
+            object-fit: contain;
+            padding: 4px;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-text-cell {
+            display: table-cell;
+            vertical-align: middle;
+            padding-left: 12px;
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 2px;
+            line-height: 1.2;
+            letter-spacing: -0.3px;
+        }
+
+        header p {
+            font-size: 11px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .search-container {
+            padding: 12px 20px 0px 20px;
+        }
+
+        .search-flex {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-filter-toggle {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            height: 44px;
+            width: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            flex-shrink: 0;
+        }
+
+        .btn-filter-toggle:hover,
+        .btn-filter-toggle.active {
+            border-color: #0740aa;
+            background-color: #eff6ff;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            height: 44px;
+        }
+
+        .search-input:focus {
+            border-color: #0740aa;
+            box-shadow: 0 0 0 4px rgba(7, 64, 170, 0.15);
+        }
+
+        .filter-panel {
+            display: none;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-grid {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            color: #1e293b;
+            background-color: #f8fafc;
+        }
+
+        .filter-select:focus {
+            border-color: #0740aa;
+        }
+
+        main {
+            padding: 10px 20px 0px 20px;
+            flex: 1;
+        }
+
+        .opd-card {
+            background-color: #ffffff;
+            border-radius: 18px;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #0740aa;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+            /* Properti animasi kartu */
+            opacity: 0;
+            transform: translateY(-80px);
+        }
+
+        /* Class pemicu animasi (dijalankan via JS setelah klik) */
+        .opd-card.mulai-animasi {
+            animation: kartuJatuh 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        .opd-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .opd-main-info {
+            display: table;
+            width: 100%;
+        }
+
+        .opd-logo-cell {
+            display: table-cell;
+            vertical-align: middle;
+            width: 70px;
+        }
+
+        .opd-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: block;
+            border: 1px solid #bfdbfe;
+            object-fit: contain;
+            background-color: #ffffff;
+        }
+
+        .opd-details-cell {
+            display: table-cell;
+            vertical-align: middle;
+            padding-left: 7px;
+        }
+
+        .opd-title {
+            font-size: 17.5px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1px;
+            line-height: 1;
+        }
+
+        .opd-meta {
+            font-size: 13.5px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .opd-meta span {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .pagu-total {
+            color: #0740aa !important;
+            font-weight: 700 !important;
+            font-size: 14.5px;
+        }
+
+        .opd-action-cell {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+            width: 75px;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.2s ease;
+            line-height: 1.2;
+        }
+
+        .btn-primary {
+            background-color: #0740aa;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        .btn-orange {
+            background-color: #f97316;
+            color: #ffffff;
+        }
+
+        .btn-orange:hover {
+            background-color: #ea580c;
+        }
+
+        .kegiatan-container {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #e2e8f0;
+        }
+
+        .kegiatan-card {
+            background-color: #f8fafc;
+            border: 1px solid #5d0ddd;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .kegiatan-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .kegiatan-main-info {
+            display: table;
+            width: 100%;
+        }
+
+        .kegiatan-text-cell {
+            display: table-cell;
+            vertical-align: middle;
+        }
+
+        .kegiatan-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .kegiatan-pagu {
+            font-size: 13.5px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .kegiatan-action-cell {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+            width: 70px;
+        }
+
+        .kegiatan-sub-detail {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 13.5px;
+        }
+
+        .detail-row {
+            display: table;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            display: table-cell;
+            width: 45%;
+            color: #64748b;
+            font-weight: 500;
+            padding: 2px 0;
+        }
+
+        .detail-value {
+            display: table-cell;
+            width: 55%;
+            color: #0f172a;
+            font-weight: 600;
+            text-align: right;
+            padding: 2px 0;
+        }
+
+        .status-badge {
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        @keyframes kartuJatuh {
+            0% {
+                opacity: 0;
+                transform: translateY(-80px);
+            }
+
+            60% {
+                opacity: 0.8;
+                transform: translateY(8px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ======================================================= */
+        /* Mode Landscape HP & Layar Lebar (Min 650px)            */
+        /* ======================================================= */
+        @media screen and (min-width: 650px) {
+            .container {
+                max-width: 100% !important;
+            }
+
+            main {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+                padding: 15px 20px;
+            }
+
+            .opd-card {
+                margin-bottom: 0 !important;
+                height: max-content;
+            }
+        }
+
+        /* TAMBAHAN: Style khusus untuk logo di splash screen */
+        .splash-logo {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 20px;
+
+            /* Sentuhan agar logo kotak putihmu terlihat rapi dan elegan: */
+            border-radius: 20px;
+            /* Membuat sudut kotak putih menjadi tumpul/halus */
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            /* Memberi bayangan agar logo terlihat timbul */
+        }
+
+        /* STYLE FOOTER DENGAN INDIKATOR MATA */
+        footer {
+            background: linear-gradient(135deg, #0740aa 0%, #1d4ed8 100%);
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+        }
+
+        .view-counter {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #ffffff;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 10px;
+            /* Mengatur jarak vertikal di bawah kalimat */
+        }
+
+        .view-counter svg {
+            fill: #ffffff;
+            width: 14px;
+            height: 14px;
+        }
+
+        .view-counter span {
+            color: #4ade80;
+            /* Warna hijau terang untuk angka */
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Element Splash Screen Pembuka Halaman -->
+    <!-- Element Splash Screen Pembuka Halaman -->
+    <div class="splash-screen" id="splashScreen">
+        <!-- TAMBAHAN: Tag Gambar Logo -->
+        <img src="logo.png" alt="Logo Utama" class="splash-logo">
+
+        <h2>SIMONEV BINFRASWIL</h2>
+        <p>Progres Strong Point Mitra Bidang Infraswil Triwulan II 2026</p>
+        <!-- Anda bisa mengubah teks tombol di bawah ini sesuai selera (misal: "Buka Dashboard") -->
+        <button class="btn-masuk" onclick="bukaDashboard()">Click On Me</button>
+    </div>
+
+    <!-- Container Dashboard Utama (Sisa kode ke bawah tetap sama) -->
+    <div class="container" id="appContainer">
+        <header>
+            <div class="header-wrap">
+                <div class="header-logo-cell">
+                    <img class="header-logo" src="logo.png" alt="Logo Utama">
+                </div>
+                <div class="header-text-cell">
+                    <h1>Progres Strong Point<br>
+                        Mitra Bidang Infraswil Triwulan II 2026</h1>
+                    <p>Sistem Monitoring & Evaluasi (SIMONEV) BINFRASWIL</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="search-container">
+            <div class="search-flex">
+                <button class="btn-filter-toggle" id="filterToggleBtn" onclick="toggleFilterPanel()"
+                    title="Saring Pilihan">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0740aa" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                    </svg>
+                </button>
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari nama kegiatan..."
+                    onkeyup="jalankanMultiFilter()">
+            </div>
+
+            <div class="filter-panel" id="filterPanel">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label>Metode Pengadaan</label>
+                        <select id="filterMetode" class="filter-select" onchange="jalankanMultiFilter()">
+                            <option value="">Semua Metode</option>
+                            <option value="Swakelola">Swakelola</option>
+                            <option value="Swakelola Type 2">Swakelola Tipe 2</option>
+                            <option value="E-Purchasing">E-Purchasing</option>
+                            <option value="Tender">Tender</option>
+                            <option value="Seleksi">Seleksi</option>
+                            <option value="RO">RO (Repeat Order)</option>
+                            <option value="Pengadaan Langsung">Pengadaan Langsung</option>
+                            <option value="Hibah">Hibah</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Jenis Kontrak</label>
+                        <select id="filterKontrak" class="filter-select" onchange="jalankanMultiFilter()">
+                            <option value="">Semua Kontrak</option>
+                            <option value="Lumpsum">Lumpsum</option>
+                            <option value="Harga Satuan">Harga Satuan</option>
+                            <option value="Waktu Penugasan">Waktu Penugasan</option>
+                            <option value="Gabungan Harga satuan & Lumpsump">Gabungan Harga Satuan & Lumpsum</option>
+                            <option value="termin & lumpsump">Termin & Lumpsum</option>
+                            <option value="Hibah">Hibah</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="mainContent">
+        </main>
+
+        <footer>
+            <!-- Kalimat teks footer dibungkus div agar membuat baris baru -->
+            <div>Strong Point Progress 2026 © Copyright by @zuwlend</div>
+
+            <!-- Gambar mata otomatis turun tepat berada di bawah kalimat -->
+            <div class="view-counter">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                </svg>
+                <span id="global_visitor_count">...</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 1. URL Web App Apps Script milikmu yang sudah aktif
+        const APPSCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVkSIHW_SQ4v51slfkHsVKSyNRE5O-1wQ65JLZkrJkz0mZ0CrLhW-9DXYDIihKSgzK/exec";
+
+        let proyekData = [];
+
+        // Begitu halaman dibuka di VS Code, langsung tarik data online
+        document.addEventListener("DOMContentLoaded", function () {
+            muatDataDariGoogleSheets();
+        });
+
+        function muatDataDariGoogleSheets() {
+    const mainContent = document.getElementById('mainContent');
+    if (mainContent) {
+        mainContent.innerHTML = '<div style="text-align:center; padding:30px; color:#666; font-family:sans-serif;">Memuat data dari Google Sheets...</div>';
+    }
+
+    // Membuat callback global agar bisa dibaca oleh respon dari Google
+    window.callback = function(res) {
+        if (res.views !== undefined && document.getElementById("global_visitor_count")) {
+            document.getElementById("global_visitor_count").innerText = parseInt(res.views).toLocaleString('id-ID');
+        }
+
+        proyekData = res.proyek || [];
+
+        const groupedData = {};
+        proyekData.forEach(item => {
+            const namaOPD = item.opd && item.opd.trim() !== "" ? item.opd.trim() : "LAINNYA";
+            if (!groupedData[namaOPD]) {
+                groupedData[namaOPD] = [];
+            }
+            groupedData[namaOPD].push(item);
+        });
+
+        renderData(groupedData);
+        
+        // Bersihkan tag script setelah selesai digunakan
+        document.getElementById('jsonpScript').remove();
+    };
+
+    // Membuka data menggunakan trik tag script (Lolos CORS)
+    let script = document.createElement('script');
+    script.id = 'jsonpScript';
+    script.src = APPSCRIPT_URL;
+    script.onerror = function() {
+        console.error("Gagal memuat data lewat JSONP");
+        if (mainContent) {
+            mainContent.innerHTML = `
+                <div style="text-align:center; padding:20px; color:#ff0000; font-family:sans-serif;">
+                    <h3>Gagal Memuat Data</h3>
+                    <p>Silakan refresh halaman atau periksa koneksi internet Anda.</p>
+                </div>`;
+        }
+    };
+    document.body.appendChild(script);
+}
+
+        function hitungTotalPagu(listKegiatan) {
+    let total = 0;
+    if (!listKegiatan) return "Rp 0";
+    
+    listKegiatan.forEach(keg => {
+        if (keg && keg.anggaran) {
+            // Ambil data anggaran, ubah ke string
+            let strAnggaran = keg.anggaran.toString();
+            
+            // Bersihkan semua karakter selain angka
+            let hanyaAngka = strAnggaran.replace(/[^0-9]/g, '');
+            
+            // Jika hasilnya valid dan tidak kosong, konversi ke integer dan jumlahkan
+            if (hanyaAngka !== "") {
+                let angka = parseInt(hanyaAngka, 10);
+                if (!isNaN(angka)) {
+                    total += angka;
+                }
+            }
+        }
+    });
+    return "Rp " + total.toLocaleString('id-ID');
+}
+
+        function renderData(groupedData) {
+            const mainContent = document.getElementById('mainContent');
+            if (!mainContent) return;
+            
+            mainContent.innerHTML = '';
+
+            if (!groupedData || Object.keys(groupedData).length === 0) {
+                mainContent.innerHTML = '<div style="text-align:center; padding:30px; color:#666;">Tidak ada data kegiatan yang cocok saat ini.</div>';
+                return;
+            }
+
+            Object.keys(groupedData).forEach((namaOPD, index) => {
+                const listKegiatan = groupedData[namaOPD] || [];
+                const idOPD = 'opd-' + index;
+                const inisial = namaOPD.toString().substring(0, 3).toUpperCase();
+                const totalPaguOPD = hitungTotalPagu(listKegiatan);
+
+                // Amankan nama file gambar dari karakter aneh & spasi agar tidak crash
+                const namaFileLogo = namaOPD.toString().toLowerCase().replace(/[^a-z0-9]/g, '') + '.png';
+
+                let opdCard = document.createElement('div');
+                opdCard.className = 'opd-card';
+                opdCard.setAttribute('data-index', index);
+
+                let kegiatanHtml = '';
+                listKegiatan.forEach(keg => {
+                    // Proteksi ekstra: pastikan setiap variabel ada isinya dan tidak null
+                    let vKegiatan = keg.kegiatan ? keg.kegiatan.toString() : "-";
+                    let vAnggaran = keg.anggaran ? keg.anggaran.toString() : "Rp 0";
+                    let vDurasi = keg.durasi ? keg.durasi.toString() : "-";
+                    let vMetode = keg.metode ? keg.metode.toString() : "-";
+                    let vKontrak = keg.kontrak ? keg.kontrak.toString() : "-";
+                    let vTgl = keg.tgl_kontrak ? keg.tgl_kontrak.toString() : "-";
+                    let vStatus = keg.status ? keg.status.toString() : "-";
+                    let vFisik = keg.fisik ? keg.fisik.toString() : "0%";
+                    let vKeuangan = keg.keuangan ? keg.keuangan.toString() : "Rp 0";
+                    let vKeterangan = keg.keterangan ? keg.keterangan.toString() : "-";
+
+                    kegiatanHtml += `
+                    <div class="kegiatan-card" 
+                         data-nama="${vKegiatan.toLowerCase()}" 
+                         data-metode="${vMetode.toLowerCase()}" 
+                         data-kontrak="${vKontrak.toLowerCase()}">
+                        <div class="kegiatan-main-info">
+                            <div class="kegiatan-text-cell">
+                                <div class="kegiatan-title">${vKegiatan}</div>
+                                <div class="kegiatan-pagu">Anggaran: ${vAnggaran}</div>
+                            </div>
+                            <div class="kegiatan-action-cell">
+                                <button class="btn btn-orange" onclick="toggleSubDetail(this)">Detail</button>
+                            </div>
+                        </div>
+                        <div class="kegiatan-sub-detail" style="display: none;">
+                            <div class="detail-row"><div class="detail-label">Durasi Kerja</div><div class="detail-value">${vDurasi}</div></div>
+                            <div class="detail-row"><div class="detail-label">Metode Pengadaan</div><div class="detail-value">${vMetode}</div></div>
+                            <div class="detail-row"><div class="detail-label">Jenis Kontrak</div><div class="detail-value">${vKontrak}</div></div>
+                            <div class="detail-row"><div class="detail-label">Tgl Berkontrak</div><div class="detail-value">${vTgl}</div></div>
+                            <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value"><span class="status-badge">${vStatus}</span></div></div>
+                            <div class="detail-row"><div class="detail-label">Fisik</div><div class="detail-value">${vFisik}</div></div>
+                            <div class="detail-row"><div class="detail-label">Keuangan</div><div class="detail-value">${vKeuangan}</div></div>
+                            <div class="detail-row"><div class="detail-label">Keterangan</div><div class="detail-value">${vKeterangan}</div></div>
+                        </div>
+                    </div>
+                `;
+                });
+
+                opdCard.innerHTML = `
+                <div class="opd-main-info">
+                    <div class="opd-logo-cell">
+                        <img class="opd-logo" src="${namaFileLogo}" alt="Logo ${namaOPD}" onerror="this.onerror=null; this.src='https://placehold.co/70x70?text=${inisial}';">
+                    </div>
+                    <div class="opd-details-cell">
+                        <div class="opd-title">${namaOPD}</div>
+                        <div class="opd-meta">
+                            Pagu: <span class="pagu-total">${totalPaguOPD}</span><br>
+                            Jumlah: <span>${listKegiatan.length} Kegiatan</span>
+                        </div>
+                    </div>
+                    <div class="opd-action-cell">
+                        <button class="btn btn-primary" onclick="toggleOPD(this, 'list-${idOPD}')">Detail</button>
+                    </div>
+                </div>
+                <div id="list-${idOPD}" class="kegiatan-container" style="display: none;">
+                    ${kegiatanHtml}
+                </div>
+            `;
+                mainContent.appendChild(opdCard);
+            });
+        }
+
+        function bukaDashboard() {
+    const splash = document.getElementById('splashScreen');
+    const container = document.getElementById('appContainer');
+
+    // 1. Sembunyikan Splash Screen dengan efek transisi memudar
+    if (splash) {
+        splash.style.opacity = '0';
+        splash.style.transition = 'opacity 0.5s ease, visibility 0.5s';
+        
+        // Setelah animasi pudar selesai (500ms), hilangkan dari display agar tidak mengganggu klik
+        setTimeout(() => {
+            splash.style.display = 'none';
+        }, 500);
+    }
+
+    // 2. Paksa Container Utama untuk Muncul
+    if (container) {
+        container.style.setProperty('display', 'flex', 'important');
+    }
+
+    // 3. Jalankan Animasi Kartu OPD
+    const kartuOPD = document.querySelectorAll('.opd-card');
+    kartuOPD.forEach(card => {
+        const index = parseInt(card.getAttribute('data-index')) || 0;
+        const delayWaktu = index * 0.15;
+
+        card.style.animationDelay = `${delayWaktu}s`;
+        card.classList.add('mulai-animasi');
+
+        // Mainkan efek suara tap (opsional)
+        setTimeout(() => {
+            let audio = new Audio('tap_sound.mp3');
+            audio.volume = 0.4;
+            audio.play().catch(e => { /* Abaikan jika file suara belum ada */ });
+        }, delayWaktu * 1000);
+    });
+}
+
+        function toggleOPD(button, containerId) {
+            var container = document.getElementById(containerId);
+            if (container.style.display === "block") {
+                container.style.display = "none";
+                button.textContent = "Detail";
+                button.className = "btn btn-primary";
+            } else {
+                container.style.display = "block";
+                button.textContent = "Tutup";
+                button.className = "btn btn-success";
+            }
+        }
+
+        function toggleSubDetail(button) {
+            var kegiatanCard = button.closest('.kegiatan-card');
+            var subDetail = kegiatanCard.querySelector('.kegiatan-sub-detail');
+            if (subDetail.style.display === "block") {
+                subDetail.style.display = "none";
+                button.textContent = "Detail";
+                button.className = "btn btn-orange";
+            } else {
+                subDetail.style.display = "block";
+                button.textContent = "Tutup";
+                button.className = "btn btn-success";
+            }
+        }
+
+        function toggleFilterPanel() {
+            var panel = document.getElementById('filterPanel');
+            var btn = document.getElementById('filterToggleBtn');
+            if (panel.style.display === "block") {
+                panel.style.display = "none";
+                btn.classList.remove('active');
+            } else {
+                panel.style.display = "block";
+                btn.classList.add('active');
+            }
+        }
+
+        function jalankanMultiFilter() {
+            let keyword = document.getElementById('searchInput').value.toLowerCase();
+            let fMetode = document.getElementById('filterMetode').value.toLowerCase();
+            let fKontrak = document.getElementById('filterKontrak').value.toLowerCase();
+
+            let kartuOPD = document.querySelectorAll('.opd-card');
+
+            kartuOPD.forEach(opdCard => {
+                let containerKegiatan = opdCard.querySelector('.kegiatan-container');
+                let tombolOPD = opdCard.querySelector('.opd-action-cell button');
+                let daftarKegiatan = opdCard.querySelectorAll('.kegiatan-card');
+                let adaKegiatanCocok = false;
+
+                daftarKegiatan.forEach(card => {
+                    let namaKegiatan = card.getAttribute('data-nama');
+                    let metodeKegiatan = card.getAttribute('data-metode');
+                    let kontrakKegiatan = card.getAttribute('data-kontrak');
+
+                    let cocokKeyword = (keyword === "" || namaKegiatan.includes(keyword));
+                    let cocokMetode = (fMetode === "" || metodeKegiatan.includes(fMetode));
+                    let cocokKontrak = (fKontrak === "" || kontrakKegiatan.includes(fKontrak));
+
+                    if (cocokKeyword && cocokMetode && cocokKontrak) {
+                        card.style.display = "block";
+                        adaKegiatanCocok = true;
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+
+                if (keyword === "" && fMetode === "" && fKontrak === "") {
+                    opdCard.style.display = "block";
+                    containerKegiatan.style.display = "none";
+                    tombolOPD.textContent = "Detail";
+                    tombolOPD.className = "btn btn-primary";
+                } else if (adaKegiatanCocok) {
+                    opdCard.style.display = "block";
+                    containerKegiatan.style.display = "block";
+                    tombolOPD.textContent = "Tutup";
+                    tombolOPD.className = "btn btn-success";
+                } else {
+                    opdCard.style.display = "none";
+                }
+            });
+        }
+
+        // Efek Suara Global
+        const tapSound = new Audio("tap_sound.mp3");
+        tapSound.preload = "auto";
+        tapSound.volume = 0.3;
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchMoved = false;
+        let lastPlayTime = 0;
+
+        document.addEventListener("touchstart", (e) => {
+            const t = e.touches[0];
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+            touchMoved = false;
+        });
+
+        document.addEventListener("touchmove", (e) => {
+            const t = e.touches[0];
+            const dx = Math.abs(t.clientX - touchStartX);
+            const dy = Math.abs(t.clientY - touchStartY);
+            if (dx > 10 || dy > 10) touchMoved = true;
+        });
+
+        document.addEventListener("touchend", () => {
+            if (!touchMoved) playTapSound();
+        });
+
+        document.addEventListener("click", (e) => {
+            if (e.pointerType !== "touch") playTapSound();
+        });
+
+        function playTapSound() {
+            const now = Date.now();
+            if (now - lastPlayTime < 200) return;
+            lastPlayTime = now;
+            tapSound.currentTime = 0;
+            tapSound.play().catch(() => { });
+        }
+    </script>
+</body>
+
+</html>
